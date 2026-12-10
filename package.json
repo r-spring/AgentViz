@@ -8,11 +8,11 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bottobot/AgentViz.git"
+    "url": "https://github.com/r-spring/AgentViz.git"
   },
-  "homepage": "https://github.com/bottobot/AgentViz#readme",
+  "homepage": "https://github.com/r-spring/AgentViz#readme",
   "bugs": {
-    "url": "https://github.com/bottobot/AgentViz/issues"
+    "url": "https://github.com/r-spring/AgentViz/issues"
   },
   "engines": {
     "vscode": "^1.96.0"

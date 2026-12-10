@@ -59,7 +59,7 @@ test('the README that ships in the package describes this release and carries no
   // Current behaviour, launch and check commands, and the limits earlier steps left for the handoff.
   for (const text of ['Project / workspace', 'Session name', 'Session ID (optional)', 'Unnamed session', 'Copy ID', 'Agent lanes', 'Task list progress', 'File activity',
     'agentviz.openSession', 'npm run host', 'npm run browser', 'npm run package:check', 'more than a day after this machine\'s clock', 'Not verified: Linux, VSCodium',
-    'No AgentBoard caller exists yet', 'allow-list'])
+    'No Entomatical caller exists yet', 'AgentViz and Entomatical', 'allow-list'])
     assert.ok(readme.includes(text), `the README states: ${text}`);
   const { name, version, scripts } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(readme.includes(`${name}-${version}.vsix`), 'the README names the package file this version builds');

@@ -6,14 +6,30 @@ A long agent run is hard to follow as a wall of text. AgentViz reads the transcr
 
 It reads local files only. It makes no network requests, uses no model tokens, installs no hooks, starts no server and opens no port.
 
-![The AgentViz tab showing the built-in synthetic example session](https://raw.githubusercontent.com/bottobot/AgentViz/feat/first-activity-view/docs/images/agentviz-example.png)
+![The AgentViz tab showing the built-in synthetic example session](https://raw.githubusercontent.com/r-spring/AgentViz/feat/first-activity-view/docs/images/agentviz-example.png)
 
 *The built-in example session. Every name in it is synthetic.*
 
 Status: version 0.3.0, a preview. Verified on Windows 11 with desktop VS Code. Linux and VSCodium are not verified. It is not in the VS Code Marketplace; install it from the release file. See [Limits](#limits).
 
+## AgentViz and Entomatical
+
+AgentViz is the precursor to [Entomatical](https://github.com/r-spring/entomatical-public), and a much lighter tool. It was the first small step in bringing coding-agent sessions into VS Code. Entomatical is the larger project that followed.
+
+| | AgentViz | Entomatical |
+| --- | --- | --- |
+| What it does | Shows you what a session is doing | Runs your agent tasks on a board, from start to review |
+| What it changes | Nothing. It only reads transcripts | Makes a branch and a Git worktree for each task, then merges or opens a pull request |
+| Providers | Claude Code and Codex | Claude Code, Codex, Grok and Antigravity |
+| What is in it | Eleven files, no runtime dependencies, nothing to compile | A full extension, with sessions, quotas and diff review |
+
+Use AgentViz when you only want to watch a session and want nothing on your machine changed. Use Entomatical when you want one place to start the agents, answer them and review their work.
+
+AgentViz is its own extension. It needs nothing from Entomatical, and the two can be installed side by side.
+
 ## Contents
 
+- [AgentViz and Entomatical](#agentviz-and-entomatical)
 - [What it shows](#what-it-shows)
 - [Install](#install)
 - [Use](#use)
@@ -44,7 +60,7 @@ It follows both Claude Code and Codex sessions, and it never switches session on
 
 Requires desktop VS Code 1.96 or newer. Nothing else: the extension has no runtime dependencies and needs no compilation.
 
-1. Download `agent-viz-0.3.0.vsix` from the [latest release](https://github.com/bottobot/AgentViz/releases/latest).
+1. Download `agent-viz-0.3.0.vsix` from the [latest release](https://github.com/r-spring/AgentViz/releases/latest).
 2. In VS Code, open the Extensions view, choose **...** at its top, then **Install from VSIX...**, and pick the file. Or run this in a terminal:
 
    ```powershell
@@ -122,7 +138,7 @@ Quiet means no transcript records for thirty seconds. It is not a process health
 
 AgentViz reads the `projects` folder inside your local `.claude` directory and the `sessions` folder plus `session_index.jsonl` inside your local `.codex` directory. To tell which Claude sessions are running it also reads the process ID and session ID from the `sessions` folder inside `.claude`, and nothing else from it.
 
-Only live sessions are listed (`agentviz.sessions`: `live`, the default). A Claude session is live while its Claude Code process is running. Codex keeps no such record, so a Codex session is live while its transcript was written in the last 10 minutes; the same rule applies to Claude when the `sessions` folder is absent. A Claude session run from another configuration folder (another account) is not seen as running. A subagent is a lane of its session, not a row in the list. A session you are following stays followed after it ends. Set `agentviz.sessions` to `all` to list past sessions too. The machine settings `agentviz.claudeRoot` and `agentviz.codexRoot` point it at other configuration folders. By default (`agentviz.scope`: `workspace`) it lists only sessions whose recorded working folder is an open workspace folder or below it, so worktrees under the workspace count and other projects do not. A project is the workspace loaded in the VS Code window: every one of those sessions belongs to one project, named after the `.code-workspace` file (or after the folder, when the window holds a single folder and no workspace file). A transcript that sits on disk under two paths (a hard link, which AgentBoard makes for worktree sessions) is listed once. A session you open by ID stays followed wherever it is. Set `agentviz.scope` to `all` to list every session. With no folder open, every session is listed. No credentials, configuration files or environment variables are read.
+Only live sessions are listed (`agentviz.sessions`: `live`, the default). A Claude session is live while its Claude Code process is running. Codex keeps no such record, so a Codex session is live while its transcript was written in the last 10 minutes; the same rule applies to Claude when the `sessions` folder is absent. A Claude session run from another configuration folder (another account) is not seen as running. A subagent is a lane of its session, not a row in the list. A session you are following stays followed after it ends. Set `agentviz.sessions` to `all` to list past sessions too. The machine settings `agentviz.claudeRoot` and `agentviz.codexRoot` point it at other configuration folders. By default (`agentviz.scope`: `workspace`) it lists only sessions whose recorded working folder is an open workspace folder or below it, so worktrees under the workspace count and other projects do not. A project is the workspace loaded in the VS Code window: every one of those sessions belongs to one project, named after the `.code-workspace` file (or after the folder, when the window holds a single folder and no workspace file). A transcript that sits on disk under two paths (a hard link, which Entomatical makes for worktree sessions) is listed once. A session you open by ID stays followed wherever it is. Set `agentviz.scope` to `all` to list every session. With no folder open, every session is listed. No credentials, configuration files or environment variables are read.
 
 The view receives: opaque project keys with short labels, saved session names, session IDs, tool categories, safe tool names, file labels of at most two path segments, hostnames, a command's first word, task list labels, timestamps and outcomes. The live view does not receive prompts, reasoning, code, command arguments, tool output, file contents, patch bodies, full paths, or URL paths and queries. Those are read only when you open one call in the details panel: the host reads that call's records again from the transcript at the positions it noted (checking they still hold that call), sends them once, and keeps nothing. Encrypted reasoning is never read.
 
@@ -168,7 +184,7 @@ The command resolves to one of:
 
 A refused call opens no tab and leaves an open tab on its current session. The command shows no message of its own; the caller decides what to tell the user. Calling it twice opens one tab. If one ID exists in two transcripts of a provider, a session's own transcript is preferred to a subagent's, then the most recently written. The result never contains a path, a name or a project.
 
-A caller should check that the extension `agentviz-local.agent-viz` is installed before offering the action. No AgentBoard caller exists yet; adding one is a change in that project.
+A caller should check that the extension `agentviz-local.agent-viz` is installed before offering the action. No Entomatical caller exists yet; adding one is a change in that project.
 
 ## Run from source
 
@@ -205,7 +221,7 @@ The packaging dependency overrides minimatch to a fixed upstream release series 
 
 ## Limits
 
-Not verified: Linux, VSCodium, remote and web hosts, screen reader output, high contrast themes, and a live call from AgentBoard.
+Not verified: Linux, VSCodium, remote and web hosts, screen reader output, high contrast themes, and a live call from Entomatical.
 
 Provider coverage on the development machine:
 
@@ -235,10 +251,10 @@ Other limits:
 - Shell errors are detected from structured error fields and explicit exit codes; unknown result formats can miss errors. A Codex exec wrapper is counted once.
 - Symbolic links met during folder discovery are not followed.
 
-Replay controls, automatic discovery of additional account folders and an AgentBoard button remain for later work. No borrowed source code is included.
+Replay controls, automatic discovery of additional account folders and an Entomatical button remain for later work. No borrowed source code is included.
 
 ## Licence
 
 No open-source licence has been granted yet: `package.json` says `UNLICENSED`. You may read the code and install the released package for your own use. Ask before reusing the code elsewhere.
 
-Problems and ideas: [open an issue](https://github.com/bottobot/AgentViz/issues).
+Problems and ideas: [open an issue](https://github.com/r-spring/AgentViz/issues).
