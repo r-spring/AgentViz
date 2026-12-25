@@ -392,6 +392,30 @@ test('live lists only running sessions, and the followed session stays after it 
   assert.equal(keeping.all.some(session => session.sessionId === 'ended'), false);
 });
 
+test('extra Claude folders are read, each with its own running sessions', async (t) => {
+  const { claudeRoot, codexRoot, claudeDir } = await roots(t);
+  const second = path.join(claudeRoot, '..', 'second');
+  const old = path.join(claudeRoot, '..', 'old');
+  for (const root of [second, old]) await fs.mkdir(path.join(root, 'projects', 'project'), { recursive: true });
+  await fs.writeFile(path.join(claudeDir, 'first.jsonl'), prompt('C:\\Work\\Alpha'));
+  await fs.writeFile(path.join(claudeDir, 'first-ended.jsonl'), prompt('C:\\Work\\Alpha'));
+  await fs.writeFile(path.join(second, 'projects', 'project', 'account.jsonl'), prompt('C:\\Work\\Alpha'));
+  await fs.writeFile(path.join(second, 'projects', 'project', 'account-ended.jsonl'), prompt('C:\\Work\\Alpha'));
+  await fs.writeFile(path.join(old, 'projects', 'project', 'recent.jsonl'), prompt('C:\\Work\\Alpha'));
+  await fs.writeFile(path.join(old, 'projects', 'project', 'stale.jsonl'), prompt('C:\\Work\\Alpha'));
+  await fs.utimes(path.join(old, 'projects', 'project', 'stale.jsonl'), new Date(Date.now() - 3600000), new Date(Date.now() - 3600000));
+  for (const [root, sessionId] of [[claudeRoot, 'first'], [second, 'account']]) {
+    await fs.mkdir(path.join(root, 'sessions'), { recursive: true });
+    await fs.writeFile(path.join(root, 'sessions', `${process.pid}.json`), JSON.stringify({ pid: process.pid, sessionId }));
+  }
+  const ids = result => result.all.filter(session => session.provider === 'claude').map(session => session.sessionId).sort();
+  assert.deepEqual(ids(await discoverSessions({ claudeRoot, codexRoot }, { live: true })), ['first'], 'without the setting only claudeRoot is read');
+  // The folder with no running-session records uses the recent-write rule; the others keep to their records.
+  assert.deepEqual(ids(await discoverSessions({ claudeRoot, codexRoot, extraClaudeRoots: [second, old] }, { live: true })), ['account', 'first', 'recent']);
+  // A folder named twice is read once.
+  assert.deepEqual(ids(await discoverSessions({ claudeRoot, codexRoot, extraClaudeRoots: [second, second, claudeRoot] })), ['account', 'account-ended', 'first', 'first-ended']);
+});
+
 // One row per transcript (Robert, 2026-11-15): a hard link is the same file under a second path, as AgentBoard
 // makes for a worktree session. It is listed and counted once, and its subagents are found beside either path.
 test('a transcript stored under two paths is listed once and keeps its subagents', async (t) => {

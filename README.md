@@ -1,5 +1,31 @@
 # AgentViz
 
+> ## Get Wyarden instead
+>
+> **[Wyarden 3D Monitor](https://wyarden.com/) is the better tool for watching coding agents, and it is the one being developed.** It shows the agents in all your open editor windows as one live 3D scene, for five providers instead of two. It is free and on both extension stores.
+>
+> **Install:** [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=r-spring.wyarden-monitor-3d) · [Open VSX](https://open-vsx.org/extension/r-spring/wyarden-monitor-3d) · [Source](https://github.com/r-spring/wyarden), or run `code --install-extension r-spring.wyarden-monitor-3d`
+>
+> [![Wyarden's live 3D view: agents with lines to the tools and files they are using](https://raw.githubusercontent.com/r-spring/wyarden/main/docs/img/wyarden-overview.webp)](https://wyarden.com/)
+
+## Why Wyarden is better
+
+| | **Wyarden** | AgentViz |
+| --- | --- | --- |
+| Agents | **Claude Code, Codex, Grok Build, Antigravity and Gemini CLI** | Claude Code and Codex |
+| What you see | **Many sessions at once, across your open editor windows** | One session at a time, in one tab |
+| The picture | **A live 3D scene with 17 looks and 21 themes** | One flat view |
+| Idle agents | **Marked in the scene and counted for each workspace** | Not marked |
+| Alerts | **When an agent waits for you, or two agents write the same file** | None |
+| From picture to work | **Jumps to the editor window where the agent is working** | No |
+| Ended sessions | **Replay for Claude Code sessions** | Lists them, no replay |
+| Systems | **Windows and Linux, VS Code and VSCodium** | Checked on Windows with VS Code only |
+| Updates | **From the store, in active development** | By hand, from a release file |
+
+Both come from the same maker. AgentViz was an early, small experiment. It still works and stays here for anyone who wants a tiny viewer that only reads transcripts, but new work goes into Wyarden.
+
+## What AgentViz is
+
 A live picture of what your Claude Code and Codex sessions are doing, in its own VS Code editor tab.
 
 A long agent run is hard to follow as a wall of text. AgentViz reads the transcripts that Claude Code and Codex already write on your machine and draws them: where the work went, which subagents ran and when, how far the agent's own task list has got, which files it touched, and what happened over the last thirty minutes.
@@ -10,7 +36,7 @@ It reads local files only. It makes no network requests, uses no model tokens, i
 
 *The built-in example session. Every name in it is synthetic.*
 
-Status: version 0.3.0, a preview. Verified on Windows 11 with desktop VS Code. Linux and VSCodium are not verified. It is not in the VS Code Marketplace; install it from the release file. See [Limits](#limits).
+Status: version 0.4.0. It works, but it is no longer developed: use [Wyarden](https://wyarden.com/) for watching agents. Verified on Windows 11 with desktop VS Code. Linux and VSCodium are not verified. It is not in the VS Code Marketplace; install it from the release file. See [Limits](#limits).
 
 ## AgentViz and Entomatical
 
@@ -23,12 +49,14 @@ AgentViz is the precursor to [Entomatical](https://github.com/r-spring/entomatic
 | Providers | Claude Code and Codex | Claude Code, Codex, Grok and Antigravity |
 | What is in it | Eleven files, no runtime dependencies, nothing to compile | A full extension, with sessions, quotas and diff review |
 
-Use AgentViz when you only want to watch a session and want nothing on your machine changed. Use Entomatical when you want one place to start the agents, answer them and review their work.
+To watch agents, use [Wyarden](https://wyarden.com/). To start them, answer them and review their work in one place, use Entomatical. Wyarden shows the agent of each Entomatical card at work.
 
 AgentViz is its own extension. It needs nothing from Entomatical, and the two can be installed side by side.
 
 ## Contents
 
+- [Why Wyarden is better](#why-wyarden-is-better)
+- [What AgentViz is](#what-agentviz-is)
 - [AgentViz and Entomatical](#agentviz-and-entomatical)
 - [What it shows](#what-it-shows)
 - [Install](#install)
@@ -60,11 +88,11 @@ It follows both Claude Code and Codex sessions, and it never switches session on
 
 Requires desktop VS Code 1.96 or newer. Nothing else: the extension has no runtime dependencies and needs no compilation.
 
-1. Download `agent-viz-0.3.0.vsix` from the [latest release](https://github.com/r-spring/AgentViz/releases/latest).
+1. Download `agent-viz-0.4.0.vsix` from the [latest release](https://github.com/r-spring/AgentViz/releases/latest).
 2. In VS Code, open the Extensions view, choose **...** at its top, then **Install from VSIX...**, and pick the file. Or run this in a terminal:
 
    ```powershell
-   code --install-extension agent-viz-0.3.0.vsix
+   code --install-extension agent-viz-0.4.0.vsix
    ```
 
 3. Reload the window when VS Code asks.
@@ -100,9 +128,10 @@ The gear in the AgentViz sidebar, and **Settings** in the tab, open these settin
 | `agentviz.sessions` | `live` | `live` lists only sessions that are running now. `all` lists past sessions too. |
 | `agentviz.scope` | `workspace` | `workspace` lists only sessions recorded in a folder of the open workspace, or below one. `all` lists every session in the configured folders. With no folder open, every session is listed. |
 | `agentviz.claudeRoot` | empty | The Claude configuration folder. Empty means the `.claude` folder in your home folder. |
+| `agentviz.extraClaudeRoots` | none | More Claude configuration folders to read, for example one for each account. |
 | `agentviz.codexRoot` | empty | The Codex configuration folder. Empty means the `.codex` folder in your home folder. |
 
-The two folder settings are machine settings: set them in your user settings, not in a workspace. [Sources and privacy](#sources-and-privacy) says exactly what is read from each folder and how "running now" is decided.
+The three folder settings are machine settings: set them in your user settings, not in a workspace. [Sources and privacy](#sources-and-privacy) says exactly what is read from each folder and how "running now" is decided.
 
 ## Finding a session
 
@@ -138,7 +167,7 @@ Quiet means no transcript records for thirty seconds. It is not a process health
 
 AgentViz reads the `projects` folder inside your local `.claude` directory and the `sessions` folder plus `session_index.jsonl` inside your local `.codex` directory. To tell which Claude sessions are running it also reads the process ID and session ID from the `sessions` folder inside `.claude`, and nothing else from it.
 
-Only live sessions are listed (`agentviz.sessions`: `live`, the default). A Claude session is live while its Claude Code process is running. Codex keeps no such record, so a Codex session is live while its transcript was written in the last 10 minutes; the same rule applies to Claude when the `sessions` folder is absent. A Claude session run from another configuration folder (another account) is not seen as running. A subagent is a lane of its session, not a row in the list. A session you are following stays followed after it ends. Set `agentviz.sessions` to `all` to list past sessions too. The machine settings `agentviz.claudeRoot` and `agentviz.codexRoot` point it at other configuration folders. By default (`agentviz.scope`: `workspace`) it lists only sessions whose recorded working folder is an open workspace folder or below it, so worktrees under the workspace count and other projects do not. A project is the workspace loaded in the VS Code window: every one of those sessions belongs to one project, named after the `.code-workspace` file (or after the folder, when the window holds a single folder and no workspace file). A transcript that sits on disk under two paths (a hard link, which Entomatical makes for worktree sessions) is listed once. A session you open by ID stays followed wherever it is. Set `agentviz.scope` to `all` to list every session. With no folder open, every session is listed. No credentials, configuration files or environment variables are read.
+Only live sessions are listed (`agentviz.sessions`: `live`, the default). A Claude session is live while its Claude Code process is running. Codex keeps no such record, so a Codex session is live while its transcript was written in the last 10 minutes; the same rule applies to Claude when the `sessions` folder is absent. A Claude session run from another configuration folder (another account) is seen only when `agentviz.extraClaudeRoots` names that folder; the same files are then read there. A subagent is a lane of its session, not a row in the list. A session you are following stays followed after it ends. Set `agentviz.sessions` to `all` to list past sessions too. The machine settings `agentviz.claudeRoot`, `agentviz.extraClaudeRoots` and `agentviz.codexRoot` point it at other configuration folders. By default (`agentviz.scope`: `workspace`) it lists only sessions whose recorded working folder is an open workspace folder or below it, so worktrees under the workspace count and other projects do not. A project is the workspace loaded in the VS Code window: every one of those sessions belongs to one project, named after the `.code-workspace` file (or after the folder, when the window holds a single folder and no workspace file). A transcript that sits on disk under two paths (a hard link, which Entomatical makes for worktree sessions) is listed once. A session you open by ID stays followed wherever it is. Set `agentviz.scope` to `all` to list every session. With no folder open, every session is listed. No credentials, configuration files or environment variables are read.
 
 The view receives: opaque project keys with short labels, saved session names, session IDs, tool categories, safe tool names, file labels of at most two path segments, hostnames, a command's first word, task list labels, timestamps and outcomes. The live view does not receive prompts, reasoning, code, command arguments, tool output, file contents, patch bodies, full paths, or URL paths and queries. Those are read only when you open one call in the details panel: the host reads that call's records again from the transcript at the positions it noted (checking they still hold that call), sends them once, and keeps nothing. Encrypted reasoning is never read.
 
@@ -207,17 +236,17 @@ npm test                 # unit: Node tests on synthetic transcripts
 npm run check            # syntax of the production files
 npm run host             # real VS Code host, isolated temporary profile, synthetic sources
 npm run browser          # headless Edge or Chrome at 1280, 600 and 360 px
-npm run package          # builds agent-viz-0.3.0.vsix
+npm run package          # builds agent-viz-0.4.0.vsix
 npm run package:check    # lists the VSIX contents and checksums; fails on anything unexpected
 ```
 
 Each check proves only what it names. `npm test` does not prove the extension works in VS Code; `npm run host` does that, and opens a VS Code window for about 40 seconds. `npm run host` and `npm run browser` write receipts under `artifacts/`, which is not committed.
 
-To install the package you built: **Extensions: Install from VSIX** and choose `agent-viz-0.3.0.vsix`. The package uses a local publisher identifier (`agentviz-local`). Installing it is your decision; no check here installs it.
+To install the package you built: **Extensions: Install from VSIX** and choose `agent-viz-0.4.0.vsix`. The package uses a local publisher identifier (`agentviz-local`). Installing it is your decision; no check here installs it.
 
 The VSIX holds eleven product files: `package.json`, this README, five files in `src/`, three in `media/` and the icon in `resources/`. `.vscodeignore` is an allow-list, so a new file in the checkout stays out until it is allowed. The archive's own checksum changes with every build because it stores build times; the per-file checksums printed by `npm run package:check` do not.
 
-The packaging dependency overrides minimatch to a fixed upstream release series because VSCE 4.1.0 otherwise resolves a version flagged by npm audit. Development packages are not in the VSIX.
+The packaging dependency overrides minimatch to a fixed upstream release series because VSCE 4.1.1 otherwise resolves a version flagged by npm audit. Development packages are not in the VSIX.
 
 ## Limits
 
@@ -251,7 +280,7 @@ Other limits:
 - Shell errors are detected from structured error fields and explicit exit codes; unknown result formats can miss errors. A Codex exec wrapper is counted once.
 - Symbolic links met during folder discovery are not followed.
 
-Replay controls, automatic discovery of additional account folders and an Entomatical button remain for later work. No borrowed source code is included.
+Replay, automatic discovery of account folders and an Entomatical button were never built, and are not planned here. No borrowed source code is included.
 
 ## Licence
 

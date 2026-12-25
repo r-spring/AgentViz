@@ -370,7 +370,16 @@ function lifecycleEnd(notice, spawn, meta) {
 }
 
 // Lists every transcript file with its stat. Nothing is opened here.
-async function walkSources({ claudeRoot, codexRoot }) {
+// Every Claude configuration folder once: claudeRoot first, then agentviz.extraClaudeRoots.
+function claudeRoots({ claudeRoot, extraClaudeRoots }) {
+  const seen = new Set();
+  return [claudeRoot, ...(Array.isArray(extraClaudeRoots) ? extraClaudeRoots : [])].filter(root => {
+    const full = path.resolve(root);
+    const key = process.platform === 'win32' ? full.toLowerCase() : full;
+    return !seen.has(key) && seen.add(key);
+  });
+}
+async function walkSources(roots) {
   const files = [];
   const warnings = [];
   async function walk(folder, provider, root = false, nested = false) {
@@ -394,8 +403,8 @@ async function walkSources({ claudeRoot, codexRoot }) {
       }
     }
   }
-  await walk(path.join(claudeRoot, 'projects'), 'claude', true);
-  await walk(path.join(codexRoot, 'sessions'), 'codex', true);
+  for (const root of claudeRoots(roots)) await walk(path.join(root, 'projects'), 'claude', true);
+  await walk(path.join(roots.codexRoot, 'sessions'), 'codex', true);
   const listed = oneRowPerFile(files);
   listed.sort((a, b) => b.modified - a.modified || a.id.localeCompare(b.id));
   return { files: listed, warnings };
@@ -431,7 +440,7 @@ function oneRowPerFile(files) {
 // back to LIVE_WINDOW, as it does for Codex, where no such record was found.
 // WARNING: disclosed limits. A Codex session, and a Claude session with no running-session folder, counts as live
 // only while its transcript was written in the last LIVE_WINDOW. A Claude session run from another configuration
-// folder (another account) is recorded there and is not seen as running here.
+// folder (another account) is recorded there, and is seen as running only when agentviz.extraClaudeRoots names it.
 const LIVE_WINDOW = 10 * 60 * 1000;
 const RUNNING_FILE = 64 * 1024;
 const RUNNING_LIMIT = 500;
@@ -558,9 +567,12 @@ async function discoverSessions(roots, options = {}) {
   // Live only (Robert, 2026-11-15): with `live` set, only sessions that are running now are listed, counted or
   // offered. A subagent transcript is not a row of its own: it is a lane of its session. The followed session
   // (keep) stays followed after it ends.
-  const running = settings.live ? await runningClaudeSessions(roots.claudeRoot, warnings) : null;
+  // One answer per Claude folder. A folder without running-session records falls back to LIVE_WINDOW on its own.
+  const running = [];
+  if (settings.live) for (const root of claudeRoots(roots)) running.push({ projects: path.join(root, 'projects') + path.sep, ids: await runningClaudeSessions(root, warnings) });
+  const isRunning = session => running.some(({ projects, ids }) => ids ? ids.has(session.sessionId) : session.modified >= recent && [session.file, ...(session.links || [])].some(file => file.startsWith(projects)));
   const recent = Date.now() - LIVE_WINDOW;
-  const isLive = session => !session.child && (session.provider === 'claude' && running ? running.has(session.sessionId) : session.modified >= recent);
+  const isLive = session => !session.child && (session.provider === 'claude' ? isRunning(session) : session.modified >= recent);
   if (scope || settings.live) {
     let outside = 0;
     files = files.filter(session => {

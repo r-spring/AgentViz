@@ -57,7 +57,10 @@ function sourceRoots() {
   const config = vscode.workspace.getConfiguration('agentviz');
   // A hand-edited setting can hold any JSON value. Anything that is not non-blank text means "use the default".
   const folder = (key, fallback) => { const value = config.get(key); return typeof value === 'string' && value.trim() ? value : path.join(os.homedir(), fallback); };
-  return { claudeRoot: folder('claudeRoot', '.claude'), codexRoot: folder('codexRoot', '.codex') };
+  // More Claude folders (one per account), read beside claudeRoot. Entries that are not non-blank text are dropped.
+  const extra = config.get('extraClaudeRoots');
+  const extraClaudeRoots = Array.isArray(extra) ? extra.filter(value => typeof value === 'string' && value.trim()) : [];
+  return { claudeRoot: folder('claudeRoot', '.claude'), codexRoot: folder('codexRoot', '.codex'), extraClaudeRoots };
 }
 
 // Only sessions recorded in an open workspace folder, or below it (worktrees included), are listed (Robert,
@@ -105,7 +108,7 @@ async function openSession(context, argument) {
   catch { return { ok: false, reason: 'source-unavailable' }; }
   const now = sourceRoots();
   // A newer call, or a source setting changed while this one was looking: its answer is for an old question.
-  if (request !== requests || now.claudeRoot !== roots.claudeRoot || now.codexRoot !== roots.codexRoot) return { ok: false, reason: 'superseded' };
+  if (request !== requests || JSON.stringify(now) !== JSON.stringify(roots)) return { ok: false, reason: 'superseded' };
   // The ID filter matches fragments and is cut to the cap, so the exact comparison runs over the whole listing.
   const wanted = target.sessionId.toLowerCase();
   const matches = (discovered.all || discovered.sessions || []).filter(session => session.provider === target.provider && typeof session.sessionId === 'string' && session.sessionId.toLowerCase() === wanted);

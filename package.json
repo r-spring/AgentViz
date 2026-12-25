@@ -2,7 +2,7 @@
   "name": "agent-viz",
   "displayName": "AgentViz",
   "description": "A local, live picture of Claude Code and Codex sessions in an editor tab.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "agentviz-local",
   "private": true,
   "license": "UNLICENSED",
@@ -92,6 +92,15 @@
           "scope": "machine",
           "description": "Claude configuration folder. Empty uses the local .claude folder. Only its projects folder is read, plus the process and session IDs in its sessions folder, to tell which sessions are running."
         },
+        "agentviz.extraClaudeRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "machine",
+          "description": "More Claude configuration folders to read, one per line, for example one for each account. The same files are read in each as in agentviz.claudeRoot."
+        },
         "agentviz.sessions": {
           "type": "string",
           "enum": [
@@ -136,7 +145,7 @@
     "package:check": "node test/vsix-check.js"
   },
   "devDependencies": {
-    "@vscode/vsce": "4.1.0"
+    "@vscode/vsce": "4.1.1"
   },
   "overrides": {
     "@vscode/vsce": {

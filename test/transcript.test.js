@@ -138,3 +138,8 @@ test('workspace identity folds Windows path case and separators but keeps POSIX 
   assert.doesNotMatch(JSON.stringify([windows.key, upper.key]), /work|alpha|example|home/i);
   for (const value of ['', '   ', null, undefined, 4, {}]) assert.equal(workspaceIdentity(value), null);
 });
+test('tools added to Claude Code since the first release reach a station instead of Other', () => {
+  const { describeTool } = require('../src/transcript');
+  const kinds = Object.fromEntries(['Workflow', 'SendMessage', 'TaskStop', 'Monitor', 'mcp__claude-in-chrome__computer', 'mcp__playwright__browser_click', 'mcp__chromedb__query', 'Skill'].map(name => [name, describeTool(name, {}).kind]));
+  assert.deepEqual(kinds, { Workflow: 'agents', SendMessage: 'agents', TaskStop: 'agents', Monitor: 'shell', 'mcp__claude-in-chrome__computer': 'network', mcp__playwright__browser_click: 'network', mcp__chromedb__query: 'other', Skill: 'other' });
+});

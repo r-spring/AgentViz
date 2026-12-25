@@ -151,9 +151,9 @@ function describeTool(name, input) {
     const patchFile = typeof input === 'string' ? input.match(/^\*\*\* (?:Update|Add|Delete) File: (.+)$/m)?.[1] : '';
     return { kind: 'edits', label: file || patchFile ? `Editing ${file || fileName(patchFile)}` : 'Editing files' };
   }
-  if (/agent|spawn|collab|task$/.test(lower) && !/taskkill/.test(lower)) return { kind: 'agents', label: /wait/.test(lower) ? 'Waiting for agents' : 'Working with agents' };
+  if ((/agent|spawn|collab|task$/.test(lower) && !/taskkill/.test(lower)) || /^(workflow|sendmessage|taskstop)$/.test(lower)) return { kind: 'agents', label: /wait/.test(lower) ? 'Waiting for agents' : 'Working with agents' };
   if (/memory|todo|plan|goal/.test(lower)) return { kind: 'memory', label: /todo|plan|goal/.test(lower) ? 'Updating plan' : 'Using memory' };
-  if (/web|fetch|browse|navigate|search_query/.test(lower) || /^(?:web__|mcp__chrome|mcp__playwright)/i.test(name)) {
+  if (/web|fetch|browse|navigate|search_query/.test(lower) || /^(?:web__|mcp__(?:[\w-]*[-_])?(?:chrome|playwright)(?:__|[-_]))/i.test(name)) {
     let host = '';
     try { host = new URL(args.url).hostname; } catch { /* A search has no hostname. */ }
     return { kind: 'network', label: host ? `Fetching ${shortName(host)}` : 'Searching the web' };
@@ -170,6 +170,7 @@ function describeTool(name, input) {
     const executable = command.match(/^([A-Za-z][A-Za-z0-9_.-]*)(?=\s|$)/)?.[1];
     return { kind: 'shell', label: executable ? `Running ${executable}` : 'Running a command' };
   }
+  if (lower === 'monitor') return { kind: 'shell', label: 'Watching a command' };
   return { kind: 'other', label: tool.replace(/[^\w .-]/g, '') || 'Tool' };
 }
 
