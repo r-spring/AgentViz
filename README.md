@@ -40,7 +40,7 @@ Status: version 0.4.0. It works, but it is no longer developed: use [Wyarden](ht
 
 ## AgentViz and Entomatical
 
-AgentViz is the precursor to [Entomatical](https://github.com/r-spring/entomatical-public), and a much lighter tool. It was the first small step in bringing coding-agent sessions into VS Code. Entomatical is the larger project that followed.
+AgentViz is the precursor to [Entomatical, now Entomatica](https://github.com/r-spring/entomatica), and a much lighter tool. It was the first small step in bringing coding-agent sessions into VS Code. Entomatical is the larger project that followed.
 
 | | AgentViz | Entomatical |
 | --- | --- | --- |
